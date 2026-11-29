@@ -50,6 +50,13 @@ import java.util.concurrent.CompletableFuture;
 //#if MC <= 12006
 //$$ import java.util.concurrent.Executor;
 //#endif
+//#if MC >= 260300
+//$$ import java.util.Set;
+//$$ import net.minecraft.core.Holder;
+//$$ import net.minecraft.server.level.WorldGenRegion;
+//$$ import net.minecraft.world.level.biome.Biome;
+//$$ import net.minecraft.world.level.biome.BiomeManager;
+//#endif
 
 @Mixin(FlatLevelSource.class)
 public class FlatChunkGeneratorMixin {
@@ -61,12 +68,28 @@ public class FlatChunkGeneratorMixin {
     private static BlockState getChunkBlockState(ChunkAccess chunk, GridWorldGenerator.ChessboardSuperFlatSettings settings) {
         ChunkPos chunkPos = chunk.getPos();
         int size = settings.size;
+        //#if MC >= 260100
+        //$$ int groupX = Math.floorDiv(chunkPos.x(), size);
+        //#else
         int groupX = Math.floorDiv(chunkPos.x, size);
+        //#endif
+        //#if MC >= 260100
+        //$$ int groupZ = Math.floorDiv(chunkPos.z(), size);
+        //#else
         int groupZ = Math.floorDiv(chunkPos.z, size);
+        //#endif
         boolean isBlack = (groupX + groupZ) % 2 == 0;
         return isBlack ? settings.black.defaultBlockState() : settings.white.defaultBlockState();
     }
 
+    //#if MC >= 260300
+    //$$ @WrapMethod(method = "buildTerrain")
+    //$$ public CompletableFuture<ChunkAccess> populateNoise(
+    //$$         ChunkAccess chunk, Blender blender, RandomState noiseConfig, StructureManager structureAccessor,
+    //$$         BiomeManager biomeManager, WorldGenRegion region, Set<Holder<Biome>> biomes,
+    //$$         Operation<CompletableFuture<ChunkAccess>> original
+    //$$ ) {
+    //#else
     @WrapMethod(method = "fillFromNoise")
     public CompletableFuture<ChunkAccess> populateNoise(
             //#if MC <= 12006
@@ -74,6 +97,7 @@ public class FlatChunkGeneratorMixin {
             //#endif
             Blender blender, RandomState noiseConfig, StructureManager structureAccessor, ChunkAccess chunk, Operation<CompletableFuture<ChunkAccess>> original
     ) {
+    //#endif
         if (!Objects.equals(YetAnotherCarpetAdditionRules.chessboardSuperFlatSettings, "off")) {
 
             GridWorldGenerator.ChessboardSuperFlatSettings settings = parseSettings(YetAnotherCarpetAdditionRules.chessboardSuperFlatSettings);
@@ -104,12 +128,13 @@ public class FlatChunkGeneratorMixin {
 
             return CompletableFuture.completedFuture(chunk);
         } else {
-            return original.call(
-                    //#if MC <= 12006
-                    //$$ executor,
-                    //#endif
-                    blender, noiseConfig, structureAccessor, chunk
-            );
+            //#if MC >= 260300
+            //$$ return original.call(chunk, blender, noiseConfig, structureAccessor, biomeManager, region, biomes);
+            //#elseif MC <= 12006
+            //$$ return original.call(executor, blender, noiseConfig, structureAccessor, chunk);
+            //#else
+            return original.call(blender, noiseConfig, structureAccessor, chunk);
+            //#endif
         }
     }
 
@@ -119,16 +144,32 @@ public class FlatChunkGeneratorMixin {
         Identifier blockId1 = Identifier.tryParse(parts[0]);
         if (blockId1 == null) {
             return new GridWorldGenerator.ChessboardSuperFlatSettings(
+                    //#if MC >= 260200
+                    //$$ Blocks.STAINED_GLASS.white(),
+                    //#else
                     Blocks.WHITE_STAINED_GLASS,
+                    //#endif
+                    //#if MC >= 260200
+                    //$$ Blocks.STAINED_GLASS.black(),
+                    //#else
                     Blocks.BLACK_STAINED_GLASS,
+                    //#endif
                     1
             );
         }
         Optional<Block> block1 = BuiltInRegistries.BLOCK.getOptional(blockId1);
         if (block1.isEmpty()) {
             return new GridWorldGenerator.ChessboardSuperFlatSettings(
+                    //#if MC >= 260200
+                    //$$ Blocks.STAINED_GLASS.white(),
+                    //#else
                     Blocks.WHITE_STAINED_GLASS,
+                    //#endif
+                    //#if MC >= 260200
+                    //$$ Blocks.STAINED_GLASS.black(),
+                    //#else
                     Blocks.BLACK_STAINED_GLASS,
+                    //#endif
                     1
             );
         }
@@ -137,7 +178,11 @@ public class FlatChunkGeneratorMixin {
         if (blockId2 == null) {
             return new GridWorldGenerator.ChessboardSuperFlatSettings(
                     block1.get(),
+                    //#if MC >= 260200
+                    //$$ Blocks.STAINED_GLASS.black(),
+                    //#else
                     Blocks.BLACK_STAINED_GLASS,
+                    //#endif
                     1
             );
         }
@@ -145,7 +190,11 @@ public class FlatChunkGeneratorMixin {
         if (block2.isEmpty()) {
             return new GridWorldGenerator.ChessboardSuperFlatSettings(
                     block1.get(),
+                    //#if MC >= 260200
+                    //$$ Blocks.STAINED_GLASS.black(),
+                    //#else
                     Blocks.BLACK_STAINED_GLASS,
+                    //#endif
                     1
             );
         }

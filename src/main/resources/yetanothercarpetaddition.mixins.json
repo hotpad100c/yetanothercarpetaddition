@@ -98,7 +98,9 @@
     "features.visualizers.TickBlockEntitiesRecordOrderMixin",
     "features.visualizers.TreeGrowthObstacleUpdaterMixin",
     "features.visualizers.WorldTickSchedulerRemoveMarkerMixin",
-    "features.visualizers.WorldUpdateComparatorsMixin"
+    "features.visualizers.WorldUpdateComparatorsMixin",
+    "features.treeGrowthStats.LevelChunkTicksSnapshotMixin",
+    "features.treeGrowthStats.LevelSnapshotMixin"
   ],
   "client": [
     "client.optionalTicking.ClientWorldFreezeMixin",
