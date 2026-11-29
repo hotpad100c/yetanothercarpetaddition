@@ -37,18 +37,18 @@ import org.spongepowered.asm.mixin.injection.At;
 public class ScaffoldingBlockMixin {
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/FallingBlockEntity;fall(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/entity/item/FallingBlockEntity;"))
     private FallingBlockEntity scheduledTick(Level world, BlockPos pos, BlockState blockState, Operation<FallingBlockEntity> original) {
-        if (!FallingBlock.isFree(world.getBlockState(pos.below())) || pos.getY() < world.getMinY()) {
-            original.call(world, pos, blockState);
+        if (!YetAnotherCarpetAdditionRules.instantFalling
+                || !FallingBlock.isFree(world.getBlockState(pos.below()))
+                || pos.getY() < world.getMinY()) {
+            return original.call(world, pos, blockState);
         }
-        if (YetAnotherCarpetAdditionRules.instantFalling) {
-            world.removeBlock(pos, false);
-            BlockPos blockPos = pos.below();
-            while (FallingBlock.isFree(world.getBlockState(blockPos)) && blockPos.getY() > world.getMinY()) {
-                blockPos = blockPos.below();
-            }
-            if (blockPos.getY() >= world.getMinY()) {
-                world.setBlockAndUpdate(blockPos.above(), blockState);
-            }
+        world.removeBlock(pos, false);
+        BlockPos blockPos = pos.below();
+        while (FallingBlock.isFree(world.getBlockState(blockPos)) && blockPos.getY() > world.getMinY()) {
+            blockPos = blockPos.below();
+        }
+        if (blockPos.getY() >= world.getMinY()) {
+            world.setBlockAndUpdate(blockPos.above(), blockState);
         }
         return null;
     }
