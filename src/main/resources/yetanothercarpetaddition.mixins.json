@@ -33,6 +33,8 @@
     "features.betterCommmand.loggers.Carpet$FallingBlockEntityMixinOverride",
     "features.betterCommmand.loggers.Carpet$ThrowableProjectileMixinOverride",
     "features.betterCommmand.loggers.ProjectileLoggerMixin",
+    "features.blocksPlaceAtAnywhere.DiodeBlockMixin",
+    "features.blocksPlaceAtAnywhere.RedStoneWireBlockMixin",
     "features.bouncierSlime.BlockExtensionMixin",
     "features.bouncierSlime.EntityMixin",
     "features.bouncierSlime.SlimeBlockMixin",
