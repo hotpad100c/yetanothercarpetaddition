@@ -21,6 +21,7 @@
 package mypals.ml.mixin.features.bouncierSlime;
 
 import mypals.ml.interfaces.BlockBehaviorExtension;
+import mypals.ml.settings.YetAnotherCarpetAdditionRules;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -29,7 +30,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -54,6 +54,10 @@ public abstract class EntityMixin {
             at = @At("HEAD")
     )
     protected void checkBlockCollision(CallbackInfo ci) {
+        // Only slime blocks react to this touch check, so skip the whole scan when the rule is off.
+        if (!YetAnotherCarpetAdditionRules.bouncierSlime) {
+            return;
+        }
         checkSurfaceCollision((Entity) (Object) this);
     }
 
@@ -67,19 +71,17 @@ public abstract class EntityMixin {
         AABB entityBox = entity.getBoundingBox();
         BlockPos minPos = BlockPos.containing(entityBox.minX - 1, entityBox.minY - 1, entityBox.minZ - 1);
         BlockPos maxPos = BlockPos.containing(entityBox.maxX + 1, entityBox.maxY + 1, entityBox.maxZ + 1);
+        if (!world.hasChunksAt(minPos, maxPos)) {
+            return;
+        }
 
         BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
         for (int x = minPos.getX(); x <= maxPos.getX(); x++) {
             for (int y = minPos.getY(); y <= maxPos.getY(); y++) {
                 for (int z = minPos.getZ(); z <= maxPos.getZ(); z++) {
                     mutable.set(x, y, z);
-                    if (!world.hasChunksAt(minPos, maxPos)) {
-                        continue;
-                    }
 
                     BlockState blockState = world.getBlockState(mutable);
-                    VoxelShape blockShape = blockState.getCollisionShape(world, mutable);
-
                     try {
                         ((BlockBehaviorExtension) blockState.getBlock()).yaca$onEntityTouch(world, mutable, entity);
                     } catch (Throwable throwable) {
@@ -88,14 +90,6 @@ public abstract class EntityMixin {
                         CrashReportCategory.populateBlockDetails(crashReportSection, this.level, mutable, blockState);
                         throw new ReportedException(crashReport);
                     }
-                    /*if (!blockShape.isEmpty() && VoxelShapes.matchesAnywhere(
-                            VoxelShapes.cuboid(entityBox),
-                            blockShape.offset(x, y, z),
-                            BooleanBiFunction.AND)) {
-                        if (!entityBox.contains(mutable.getX() + 0.5, mutable.getY() + 0.5, mutable.getZ() + 0.5)) {
-
-                        }
-                    }*/
                 }
             }
         }
