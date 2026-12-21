@@ -416,12 +416,6 @@ Two usage options:
 
 ## 📱GUI Features
 
-### Carpet Rule GUI (Default: F9)
-
-* **Description**: GUI interface for managing Carpet rules.
-  ![img.png](carpetGUI.png)
-* **Note**: Requires both client and server to have YACA installed.
-
 ### Hopper Counter GUI (/counterGUI)
 
 * **Description**: GUI interface for the hopper counter system.

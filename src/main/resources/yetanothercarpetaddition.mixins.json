@@ -5,7 +5,6 @@
   "plugin": "mypals.ml.utils.YACAMixinPlugin",
   "mixins": [
     "EntityDataObjectMixin",
-    "carpet.SettingsManagerAccessor",
     "carpet.SettingsManagerMixin",
     "carpet.hopperCounterViwer.HopperCounterCommandMixin",
     "fakePlayerControl.EntityMixin",
