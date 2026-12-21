@@ -411,6 +411,8 @@
 
 ## 📱 GUI功能
 
+> YACA 已移除内置的 Carpet 规则编辑界面。如需通过图形界面管理 Carpet 规则，请使用 [CarpetGUI](https://github.com/hotpad100c/carpetgui) 模组。
+
 ### 漏斗计数器GUI（/counterGUI）开启
 
 * **说明**：为漏斗计数器准备的GUI。

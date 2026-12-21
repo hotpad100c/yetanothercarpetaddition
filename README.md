@@ -416,6 +416,8 @@ Two usage options:
 
 ## 📱GUI Features
 
+> YACA no longer includes a built-in Carpet rule editor. To manage Carpet rules through a graphical interface, please use the [CarpetGUI](https://github.com/hotpad100c/carpetgui) mod.
+
 ### Hopper Counter GUI (/counterGUI)
 
 * **Description**: GUI interface for the hopper counter system.
