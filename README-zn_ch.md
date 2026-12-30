@@ -411,11 +411,7 @@
 
 ## 📱 GUI功能
 
-### 地毯规则GUI（默认F9）开启
-
-* **说明**：为carpet规则准备的GUI。
-  ![img.png](carpetGUI.png)
-* **注意**：服务器与客户端均需要安装。
+> YACA 已移除内置的 Carpet 规则编辑界面。如需通过图形界面管理 Carpet 规则，请使用 [CarpetGUI](https://github.com/hotpad100c/carpetgui) 模组。
 
 ### 漏斗计数器GUI（/counterGUI）开启
 

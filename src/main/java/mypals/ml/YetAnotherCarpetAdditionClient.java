@@ -20,95 +20,22 @@
 
 package mypals.ml;
 
-import mypals.ml.screen.countersViewerScreen.CounterViewerScreen;
-import mypals.ml.screen.rulesEditScreen.RulesEditScreen;
 import mypals.ml.commands.HopperCounterRequestCommand;
 import mypals.ml.features.selectiveFreeze.SelectiveFreezeManager;
 import mypals.ml.network.OptionalFreezePayload;
-import mypals.ml.network.RuleData;
-import mypals.ml.network.client.RequestRulesPayload;
 import mypals.ml.network.server.CountersPacketPayload;
-import mypals.ml.network.server.RulesPacketPayload;
-import mypals.ml.settings.YACAConfigManager;
+import mypals.ml.screen.countersViewerScreen.CounterViewerScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-//#if MC >= 260100
-//$$ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-//#else
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-//#endif
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-//#if MC < 260300
-import org.lwjgl.glfw.GLFW;
-//#endif
-import com.mojang.blaze3d.platform.InputConstants;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-
-//#if MC <= 12004
-//$$ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-//$$ import net.minecraft.network.FriendlyByteBuf;
-//#endif
 
 public class YetAnotherCarpetAdditionClient implements ClientModInitializer {
-    public static KeyMapping carpetRulesKeyBind;
-    public static List<RuleData> chachedRules = new ArrayList<>();
-    public static List<String> chachedCategories = new ArrayList<>();
-    public static CopyOnWriteArrayList<String> defaultRules = new CopyOnWriteArrayList<>();
-    public static CopyOnWriteArrayList<String> favoriteRules = new CopyOnWriteArrayList<>();
     public static SelectiveFreezeManager selectiveFreezeManager = new SelectiveFreezeManager();
-    public boolean requesting = false;
-    //#if MC >= 12109
-    private static final KeyMapping.Category YACA_CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("yaca", "name"));
-    //#endif
 
     @Override
     @SuppressWarnings("resource")
     public void onInitializeClient() {
-        YACAConfigManager.initializeConfig();
-        carpetRulesKeyBind =
-                //#if MC >= 260100
-                //$$ KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                //#else
-                KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                //#endif
-                "key.carpetRulesKeyBind",
-                //#if MC >= 260300
-                //$$ InputConstants.Type.KEYBOARD,
-                //#else
-                InputConstants.Type.KEYSYM,
-                //#endif
-                //#if MC >= 260300
-                //$$ InputConstants.KEY_F8,
-                //#else
-                GLFW.GLFW_KEY_F8,
-                //#endif
-                //#if MC >= 12109
-                YACA_CATEGORY
-                //#else
-                //$$ "key.category.yaca.name"
-                //#endif
-        ));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (carpetRulesKeyBind.consumeClick()) {
-                String lang = client.getLanguageManager().getSelected();
-                //#if MC >= 12006
-                ClientPlayNetworking.send(new RequestRulesPayload(lang));
-                //#else
-                //$$ FriendlyByteBuf buf = PacketByteBufs.create();
-                //$$ ClientPlayNetworking.send(RequestRulesPayload.ID, buf.writeUtf(lang));
-                //#endif
-                requesting = true;
-            }
-        });
         ClientPlayNetworking.registerGlobalReceiver(OptionalFreezePayload.ID,
                 //#if MC >= 12006
                 (payload, context) -> context.client().execute(() -> {
@@ -162,36 +89,6 @@ public class YetAnotherCarpetAdditionClient implements ClientModInitializer {
                         default:
 
                     }
-                }));
-        ClientPlayNetworking.registerGlobalReceiver(RulesPacketPayload.ID,
-                //#if MC >= 12006
-                (payload, context) -> context.client().execute(() -> {
-                    Minecraft client = context.client();
-                //#else
-                //$$ (client, player, buf, packetSender) -> client.execute(() -> {
-                //$$   RulesPacketPayload payload = new RulesPacketPayload(buf);
-                //#endif
-                    chachedRules.clear();
-                    chachedRules.addAll(payload.rules());
-
-                    chachedCategories.clear();
-                    chachedCategories.add("favorite");
-                    chachedCategories.add("default");
-                    chachedCategories.addAll(chachedRules.stream()
-                            .flatMap(r -> r.categories.stream())
-                            .distinct().toList());
-                    requesting = false;
-                    defaultRules.clear();
-                    defaultRules.addAll(Arrays.stream(payload.defaults().split(";")).toList());
-
-                    favoriteRules.clear();
-                    favoriteRules.addAll(YACAConfigManager.readFavoriteRules());
-
-                    //#if MC >= 260100
-                    //$$ client.setScreenAndShow(new RulesEditScreen(Component.nullToEmpty("Carpet Rules")));
-                    //#else
-                    client.setScreen(new RulesEditScreen(Component.nullToEmpty("Carpet Rules")));
-                    //#endif
                 }));
         ClientPlayNetworking.registerGlobalReceiver(CountersPacketPayload.ID,
                 //#if MC >= 12006

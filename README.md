@@ -416,11 +416,7 @@ Two usage options:
 
 ## 📱GUI Features
 
-### Carpet Rule GUI (Default: F9)
-
-* **Description**: GUI interface for managing Carpet rules.
-  ![img.png](carpetGUI.png)
-* **Note**: Requires both client and server to have YACA installed.
+> YACA no longer includes a built-in Carpet rule editor. To manage Carpet rules through a graphical interface, please use the [CarpetGUI](https://github.com/hotpad100c/carpetgui) mod.
 
 ### Hopper Counter GUI (/counterGUI)
 

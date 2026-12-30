@@ -1,10 +1,5 @@
 {
-  "key.category.yaca.name": "YACA-毯上添花",
   "category.YACACommand": "YACA指令",
-  "gui.screen.configure": "地毯规则配置界面",
-  "gui.screen.tooltip.defaultValue": "默认值",
-  "gui.screen.tooltip.suggestions": "预设值",
-  "gui.screen.tooltip.currentValue": "当前值",
   "screen.counterViewr.growth": "增量",
   "screen.counterViewr.total": "合计",
   "carpet.rule.enableTickStepCounter.name": "刻步进计数器",

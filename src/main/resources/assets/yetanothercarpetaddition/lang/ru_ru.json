@@ -1,10 +1,5 @@
 {
-  "key.category.yaca.name": "YACA",
   "category.YACACommand": "YACACommand",
-  "gui.screen.configure": "Экран настройки правил Carpet",
-  "gui.screen.tooltip.defaultValue": "Значение по умолчанию",
-  "gui.screen.tooltip.suggestions": "Предложения значений",
-  "gui.screen.tooltip.currentValue": "Текущее значение",
   "screen.counterViewr.growth": "Рост",
   "screen.counterViewr.total": "Всего",
   "carpet.rule.enableTickStepCounter.name": "Счетчик тиков шагов",

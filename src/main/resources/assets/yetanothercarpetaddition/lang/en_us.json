@@ -1,10 +1,5 @@
 {
-  "key.category.yaca.name": "YACA",
   "category.YACACommand": "YACACommand",
-  "gui.screen.configure": "Carpet Rule Config Screen",
-  "gui.screen.tooltip.defaultValue": "DefaultValue",
-  "gui.screen.tooltip.suggestions": "ValueSuggestions",
-  "gui.screen.tooltip.currentValue": "CurrentValue",
   "screen.counterViewr.growth": "Growth",
   "screen.counterViewr.total": "Total",
   "carpet.rule.enableTickStepCounter.name": "Tick Step Counter",
